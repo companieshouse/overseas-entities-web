@@ -54,7 +54,7 @@ describe('RefreshToken Service test suite', () => {
       mockRefreshToken.mockResolvedValueOnce(mockResourceError);
 
       await expect( refreshToken(req, session) ).rejects.toThrow(ERROR);
-      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} ${JSON.stringify(mockResourceError)}`);
+      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} - HTTP status code: 400`);
     });
 
     test(`Should throw an error when a correct resource with no access_token returned`, async () => {
@@ -62,14 +62,24 @@ describe('RefreshToken Service test suite', () => {
       mockRefreshToken.mockResolvedValueOnce(mockResource);
 
       await expect( refreshToken(req, session) ).rejects.toThrow(ERROR);
-      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} ${JSON.stringify(mockResource)}`);
+      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} - HTTP status code: 200`);
+    });
+
+    test(`Should not log token values when the refresh response has no access_token`, async () => {
+      const mockResource = { httpStatusCode: 200, resource: { refresh_token: "sensitiveRefreshToken", token_type: "Bearer" } };
+      mockRefreshToken.mockResolvedValueOnce(mockResource);
+
+      await expect( refreshToken(req, session) ).rejects.toThrow(ERROR);
+      const loggedMessage = String(mockCreateAndLogErrorRequest.mock.calls[0][1]);
+      expect(loggedMessage).toEqual(`${ERROR_REFRESH_TOKEN} - HTTP status code: 200`);
+      expect(loggedMessage).not.toContain("sensitiveRefreshToken");
     });
 
     test(`Should throw an error when an empty object has returned from the sdk call`, async () => {
       mockRefreshToken.mockResolvedValueOnce(null);
 
       await expect( refreshToken(req, session) ).rejects.toThrow(ERROR);
-      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} null`);
+      expect(mockCreateAndLogErrorRequest).toBeCalledWith(req, `${ERROR_REFRESH_TOKEN} - HTTP status code: undefined`);
     });
   });
 

@@ -21,7 +21,7 @@ export const refreshToken = async (req: Request, session: Session): Promise<stri
   const accessToken = refreshTokenData?.resource?.access_token;
 
   if (!accessToken) {
-    throw createAndLogErrorRequest(req, `Error on refresh token ${JSON.stringify(refreshTokenData)}`);
+    throw createAndLogErrorRequest(req, `Error on refresh token - HTTP status code: ${refreshTokenData?.httpStatusCode}`);
   }
 
   setAccessToken(session, accessToken);

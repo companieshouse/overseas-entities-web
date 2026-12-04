@@ -8,13 +8,15 @@ import { describe, expect, test, jest, beforeEach } from "@jest/globals";
 import { createApiClient } from "@companieshouse/api-sdk-node";
 import * as RefreshTokenService from "@companieshouse/api-sdk-node/dist/services/refresh-token/service";
 
-import { ERROR, getSessionRequestWithExtraData } from "../__mocks__/session.mock";
+import { ACCESS_TOKEN_MOCK, ERROR, getSessionRequestWithExtraData } from "../__mocks__/session.mock";
 import { refreshToken } from "../../src/service/refresh.token.service";
-import { createAndLogErrorRequest } from '../../src/utils/logger';
+import { createAndLogErrorRequest, logger } from '../../src/utils/logger';
 import { ERROR_REFRESH_TOKEN } from "../__mocks__/text.mock";
 
 const mockCreateAndLogErrorRequest = createAndLogErrorRequest as jest.Mock;
 mockCreateAndLogErrorRequest.mockReturnValue(ERROR);
+
+const mockInfoRequestLog = logger.infoRequest as jest.Mock;
 
 const mockCreateApiClient = createApiClient as jest.Mock;
 mockCreateApiClient.mockReturnValue({ refreshToken: RefreshTokenService.default.prototype });
@@ -40,6 +42,11 @@ describe('RefreshToken Service test suite', () => {
 
       expect(response).toEqual(mockResourceSuccess.access_token);
       expect(mockCreateAndLogErrorRequest).not.toHaveBeenCalled();
+      expect(mockInfoRequestLog).toBeCalledWith(req, 'Making a POST request for refreshing access token');
+      mockInfoRequestLog.mock.calls.forEach(call => {
+        expect(String(call[1])).not.toContain(ACCESS_TOKEN_MOCK.access_token);
+        expect(String(call[1])).not.toContain(mockResourceSuccess.access_token);
+      });
     });
 
     test(`Should throw an error when error returned from the sdk call`, async () => {

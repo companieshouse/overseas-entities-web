@@ -17,6 +17,7 @@ import { logger } from "../../src/utils/logger";
 import { makeApiCallWithRetry } from "../../src/service/retry.handler.service";
 import { refreshToken } from "../../src/service/refresh.token.service";
 import {
+  ACCESS_TOKEN_MOCK,
   APPLICATION_DATA_MOCK,
   fnNamePostOE,
   fnNamePostTransaction,
@@ -52,6 +53,14 @@ mockCreateApiClient.mockReturnValue({
 
 const session = getSessionRequestWithExtraData();
 const req: Request = {} as Request;
+
+const expectNoTokensLogged = () => {
+  const loggedMessages = mockInfoRequestLog.mock.calls.map(call => String(call[1]));
+  loggedMessages.forEach(message => {
+    expect(message).not.toContain(ACCESS_TOKEN_MOCK.access_token);
+    expect(message).not.toContain(mockNewAccessToken);
+  });
+};
 
 describe(`OE Unauthorised Response Handler test suite`, () => {
 
@@ -90,9 +99,10 @@ describe(`OE Unauthorised Response Handler test suite`, () => {
       expect(mockCreateApiClient).toHaveBeenCalledTimes(2);
 
       expect(mockInfoRequestLog).toHaveBeenCalledTimes(3);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePostOE} call on ${serviceNameOE} service with token accessToken`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePostOE} call on ${serviceNameOE} service`);
       expect(mockInfoRequestLog).toBeCalledWith(req, `${responseMsg} - ${JSON.stringify(mockResponse)}`);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `New access token: ${mockNewAccessToken}`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, "Access token refreshed successfully");
+      expectNoTokensLogged();
 
       expect(mockDebugRequestLog).toBeCalledWith(req, `Call successful.`);
       expect(mockDebugRequestLog).toHaveBeenCalledTimes(1);
@@ -148,9 +158,10 @@ describe(`OE Unauthorised Response Handler test suite`, () => {
       expect(mockCreateApiClient).toHaveBeenCalledTimes(2);
 
       expect(mockInfoRequestLog).toHaveBeenCalledTimes(3);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutOE} call on ${serviceNameOE} service with token accessToken`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutOE} call on ${serviceNameOE} service`);
       expect(mockInfoRequestLog).toBeCalledWith(req, `${responseMsg} - ${JSON.stringify(mockResponse)}`);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `New access token: ${mockNewAccessToken}`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, "Access token refreshed successfully");
+      expectNoTokensLogged();
 
       expect(mockDebugRequestLog).toBeCalledWith(req, `Call successful.`);
       expect(mockDebugRequestLog).toHaveBeenCalledTimes(1);
@@ -168,7 +179,7 @@ describe(`OE Unauthorised Response Handler test suite`, () => {
       expect(mockPutOverseasEntity).toHaveBeenCalledTimes(1);
       expect(mockCreateApiClient).toHaveBeenCalledTimes(1);
 
-      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutOE} call on ${serviceNameOE} service with token accessToken`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutOE} call on ${serviceNameOE} service`);
       expect(mockInfoRequestLog).toHaveBeenCalledTimes(1);
 
       expect(mockDebugRequestLog).toBeCalledWith(req, `Call successful.`);
@@ -215,9 +226,10 @@ describe(`Transaction Unauthorised Response Handler test suite`, () => {
       expect(mockCreateApiClient).toHaveBeenCalledTimes(2);
 
       expect(mockInfoRequestLog).toHaveBeenCalledTimes(3);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePostTransaction} call on ${serviceNameTransaction} service with token accessToken`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePostTransaction} call on ${serviceNameTransaction} service`);
       expect(mockInfoRequestLog).toBeCalledWith(req, `${responseMsg} - ${JSON.stringify(mockResponse)}`);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `New access token: ${mockNewAccessToken}`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, "Access token refreshed successfully");
+      expectNoTokensLogged();
 
       expect(mockDebugRequestLog).toBeCalledWith(req, `Call successful.`);
       expect(mockDebugRequestLog).toHaveBeenCalledTimes(1);
@@ -272,9 +284,10 @@ describe(`Transaction Unauthorised Response Handler test suite`, () => {
       expect(mockCreateApiClient).toHaveBeenCalledTimes(2);
 
       expect(mockInfoRequestLog).toHaveBeenCalledTimes(3);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutTransaction} call on ${serviceNameTransaction} service with token accessToken`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, `Making a ${fnNamePutTransaction} call on ${serviceNameTransaction} service`);
       expect(mockInfoRequestLog).toBeCalledWith(req, `${responseMsg} - ${JSON.stringify(mockResponse)}`);
-      expect(mockInfoRequestLog).toBeCalledWith(req, `New access token: ${mockNewAccessToken}`);
+      expect(mockInfoRequestLog).toBeCalledWith(req, "Access token refreshed successfully");
+      expectNoTokensLogged();
 
       expect(mockDebugRequestLog).toBeCalledWith(req, `Call successful.`);
       expect(mockDebugRequestLog).toHaveBeenCalledTimes(1);

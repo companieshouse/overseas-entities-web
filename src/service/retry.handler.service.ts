@@ -2,7 +2,6 @@ import { Session } from "@companieshouse/node-session-handler";
 import { Request } from "express";
 
 import { logger } from "../utils/logger";
-import { getAccessToken } from "../utils/session";
 import { createOAuthApiClient } from "./api.service";
 import { refreshToken } from "./refresh.token.service";
 
@@ -39,7 +38,7 @@ export const makeApiCallWithRetry = async (
   ...otherParams: any[]
 ) => {
 
-  logger.infoRequest(req, `Making a ${fnName} call on ${serviceName} service with token ${getAccessToken(session)}`);
+  logger.infoRequest(req, `Making a ${fnName} call on ${serviceName} service`);
 
   let client = createOAuthApiClient(session);
 
@@ -50,8 +49,8 @@ export const makeApiCallWithRetry = async (
     const responseMsg = `Retrying ${fnName} call on ${serviceName} service after unauthorised response`;
     logger.infoRequest(req, `${responseMsg} - ${JSON.stringify(response)}`);
 
-    const accessToken = await refreshToken(req, session);
-    logger.infoRequest(req, `New access token: ${accessToken}`);
+    await refreshToken(req, session);
+    logger.infoRequest(req, 'Access token refreshed successfully');
 
     client = createOAuthApiClient(session);
     response = await client[serviceName][fnName](...otherParams);
